@@ -1,0 +1,8 @@
+fileignoreconfig:
+- filename: package-lock.json
+  checksum: 31c5ce7865bb84cba82d21d0ac979fac3e131d785342b0edeae151812a51c90b
+- filename: app/components/Skills.tsx
+  checksum: d9d7fab5086b28656440a57bc3b1a8f6862a03d72241baf25d4c5c3c39b6fcc1
+- filename: app/components/Projects.tsx
+  checksum: 60e1a9e344eff25eac21f8e684faa7b1493e94da22412182128b7bf7afcd4f08
+version: "1.0"
