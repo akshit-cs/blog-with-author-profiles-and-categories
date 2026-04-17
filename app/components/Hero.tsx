@@ -17,7 +17,7 @@ export function Hero() {
               </span>
             </h1>
             <p className="text-xl md:text-2xl text-purple-600 font-medium mb-4">
-              Full Stack Developer to AI Developer
+              Backend Developer to AI Developer
             </p>
             <p className="text-lg text-gray-600 mb-8 max-w-lg">
               I create beautiful, functional, and user-centered digital
