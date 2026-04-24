@@ -39,6 +39,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         {children}
         <ScrollRestoration />
+        {/* Composable Studio listener scripts — served from /public/scripts.
+            Load BEFORE <Scripts /> (the app bundle) so their message
+            listeners are registered by the time the parent Studio window
+            sends request-html-to-json. Without these, Visual Edit times
+            out waiting for the DOM-to-JSON conversion response. */}
+        <script src="/scripts/message-handler.js" />
+        <script src="/scripts/navigation-tracker.js" />
+        <script src="/scripts/navigation-listener.js" />
+        <script src="/scripts/json-html-converter-with-stylesheet.js" />
         <Scripts />
       </body>
     </html>
