@@ -115,21 +115,33 @@
   /* ---------- CSS extraction (safe for CORS sheets) ---------- */
   function extractAllCSS() {
     const cssPieces = [];
+    // Cross-origin stylesheet URLs we can't read via cssRules. Prepended
+    // as `@import` rules at the top of the extracted CSS so the consumer
+    // (LiteCanvas shadow root) loads them fresh — this brings in
+    // Font Awesome, Google Fonts, any CDN-hosted theme, etc., without
+    // needing CORS access to introspect their rule contents.
+    const externalImports = [];
 
     try {
       const styleSheets = Array.from(document.styleSheets || []);
       styleSheets.forEach((sheet) => {
         try {
-          // Skip cross-origin sheets to avoid security errors
+          // Cross-origin sheet — can't read rules, but we know the URL.
+          // Re-emit it as an @import so the shadow root loads it itself.
           if (sheet.href && !sheet.href.startsWith(window.location.origin)) {
-            log("Skipping cross-origin stylesheet", sheet.href);
+            externalImports.push(`@import url("${sheet.href}");`);
             return;
           }
           const rules = Array.from(sheet.cssRules || sheet.rules || []);
           rules.forEach((r) => cssPieces.push(r.cssText));
         } catch (e) {
-          // If reading rules fails (CORS), warn and continue
-          warn("Could not read stylesheet", e);
+          // If reading rules fails (CORS), still forward the URL via
+          // @import so the consumer can re-fetch the sheet.
+          if (sheet && sheet.href) {
+            externalImports.push(`@import url("${sheet.href}");`);
+          } else {
+            warn("Could not read stylesheet", e);
+          }
         }
       });
     } catch (e) {
@@ -148,7 +160,9 @@
       warn("style tags extraction failed", e);
     }
 
-    return cssPieces.join("\n\n");
+    // @import rules MUST come before any other CSS to be honoured by the
+    // CSS parser (otherwise they're silently dropped). Hence the prepend.
+    return externalImports.join("\n") + "\n\n" + cssPieces.join("\n\n");
   }
 
   /* ---------- Attribute helpers ---------- */
