@@ -1002,6 +1002,36 @@
 
       if (!document.body) throw new Error("No body element found");
 
+      // Source-DOM SVG audit — unconditional console.info so we can tell
+      // from logs alone whether the page even contains SVG markup before
+      // the converter runs. If this prints 0, no amount of converter
+      // fixing will surface SVGs on the canvas — the page itself doesn't
+      // have any. Use unconditional console.info (not the gated `log`
+      // helper) so it always shows up.
+      try {
+        const svgCount = document.querySelectorAll("svg").length;
+        const pathCount = document.querySelectorAll("path").length;
+        const imgCount = document.querySelectorAll("img").length;
+        const imgSvgCount = document.querySelectorAll(
+          'img[src$=".svg"], img[src*=".svg?"], img[src^="data:image/svg"]',
+        ).length;
+        const bgSvgCount = (function () {
+          let n = 0;
+          const all = document.body.querySelectorAll("*");
+          for (let i = 0; i < all.length; i++) {
+            const bg = getComputedStyle(all[i]).backgroundImage || "";
+            if (bg.indexOf(".svg") !== -1 || bg.indexOf("data:image/svg") !== -1) n++;
+          }
+          return n;
+        })();
+        console.info(
+          "[vibe-bridge] source-DOM SVG audit:",
+          { svg: svgCount, path: pathCount, img: imgCount, "img[svg]": imgSvgCount, "bg-image[svg]": bgSvgCount },
+        );
+      } catch (e) {
+        console.warn("[vibe-bridge] source-DOM SVG audit failed", e);
+      }
+
       log("Extracting CSS...");
       const cssContent = extractAllCSS();
       log(`Extracted CSS length: ${cssContent.length}`);
