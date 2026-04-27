@@ -540,6 +540,26 @@
   async function convertHTMLToComposableJSON(element, componentMappings = []) {
     try {
       if (!element || element.nodeType !== Node.ELEMENT_NODE) return null;
+      // Trace entry for SVG-family tags so we can correlate "no svg in
+      // tree" with whether the converter is even being called on them.
+      const _entryTag =
+        element.tagName && element.tagName.toLowerCase
+          ? element.tagName.toLowerCase()
+          : "";
+      if (
+        _entryTag === "svg" ||
+        _entryTag === "path" ||
+        _entryTag === "circle" ||
+        _entryTag === "rect" ||
+        _entryTag === "g"
+      ) {
+        // eslint-disable-next-line no-console
+        console.info(
+          "[vibe-bridge] entered convertHTMLToComposableJSON for",
+          _entryTag,
+          element,
+        );
+      }
 
       // Check if element has a figma mapping
       const figmaNodeId =
@@ -842,7 +862,16 @@
 
       return elementJSON;
     } catch (e) {
-      warn("convertHTMLToComposableJSON error", e);
+      // Surface conversion failures unconditionally — `warn()` is gated
+      // on a DEBUG flag that defaults to off, so historically every
+      // exception here vanished silently and the offending element
+      // dropped out of the JSON tree (notably <svg> subtrees).
+      console.error(
+        "[vibe-bridge] convertHTMLToComposableJSON failed for",
+        element && element.tagName,
+        element,
+        e,
+      );
       return null;
     }
   }
