@@ -583,9 +583,21 @@
         styleBlock.default.responsiveStyles.default.className = className;
       }
 
+      // Tag the live DOM element with the same uid we put on the JSON
+      // node, so the parent Studio can correlate a runtime click back to
+      // the right JSON node without a structural lookup. The attribute
+      // is also harmless to the user app — just metadata.
+      const elementUid = uuid();
+      try {
+        element.setAttribute("data-vibe-uid", elementUid);
+      } catch (e) {
+        // setAttribute can throw on some host elements (e.g. SVG with no
+        // attributes API). Non-fatal — we just lose tagging on that one.
+      }
+
       const elementJSON = {
         type: componentName,
-        uid: uuid(),
+        uid: elementUid,
         metadata: getElementMetadata(element),
         attrs,
         props: {},
@@ -1060,6 +1072,77 @@
     }
   }
 
+  /* ---------- Selection-mode click bridge (for iframe-as-canvas) ----
+   * The parent Studio enables this when the user enters Visual Edit. We
+   * listen for clicks on any element tagged with `data-vibe-uid` (the
+   * converter tags every element it processed) and post the click back
+   * with a uid + bounding rect so the parent can draw a selection
+   * overlay on top of the iframe.
+   *
+   * Capture phase + preventDefault on the click are deliberate: many
+   * apps wire their own handlers (e.g. router links) and we don't want
+   * those to fire during selection.
+   */
+  let _vibeSelectionMode = false;
+  let _parentOriginForSelection = "*";
+
+  function _findVibeNode(target) {
+    let el = target;
+    while (el && el !== document.body) {
+      if (el.dataset && el.dataset.vibeUid) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function _onSelectionClick(event) {
+    if (!_vibeSelectionMode) {
+      // Diagnostic — visible regardless of DEBUG flag so we can tell if the
+      // bridge missed the enable-selection message.
+      console.info("[vibe-bridge] click ignored — selection mode is OFF");
+      return;
+    }
+    const el = _findVibeNode(event.target);
+    if (!el) {
+      console.info(
+        "[vibe-bridge] click on un-tagged element (no [data-vibe-uid] ancestor)",
+        { target: event.target?.tagName }
+      );
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const rect = el.getBoundingClientRect();
+    console.info("[vibe-bridge] element clicked", {
+      uid: el.dataset.vibeUid,
+      tag: el.tagName.toLowerCase(),
+      rect,
+    });
+    try {
+      window.parent.postMessage(
+        {
+          type: "vibe:element-clicked",
+          payload: {
+            uid: el.dataset.vibeUid,
+            tagName: el.tagName.toLowerCase(),
+            rect: {
+              x: rect.left,
+              y: rect.top,
+              width: rect.width,
+              height: rect.height,
+            },
+          },
+        },
+        _parentOriginForSelection
+      );
+    } catch (e) {
+      warn("vibe:element-clicked post failed", e);
+    }
+  }
+
+  // Use capture phase so the app's own click handlers can't pre-empt us.
+  document.addEventListener("click", _onSelectionClick, true);
+
   /* ---------- Message listener for Studio requests ---------- */
   let lastConversionResult = null;
   window.addEventListener("message", (event) => {
@@ -1076,6 +1159,36 @@
           );
         } else {
           convertAndSendToStudio(event.data.options || {}, event.origin);
+        }
+      } else if (event.data.type === "vibe:enable-selection") {
+        _vibeSelectionMode = true;
+        _parentOriginForSelection = event.origin || "*";
+        log("Selection mode enabled");
+      } else if (event.data.type === "vibe:disable-selection") {
+        _vibeSelectionMode = false;
+        log("Selection mode disabled");
+      } else if (event.data.type === "vibe:get-rect") {
+        // Parent asks for the current rect of a uid — used to keep the
+        // overlay aligned across scroll / resize without spamming events.
+        const uid = event.data.payload && event.data.payload.uid;
+        const el = uid && document.querySelector(`[data-vibe-uid="${uid}"]`);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          window.parent.postMessage(
+            {
+              type: "vibe:rect-update",
+              payload: {
+                uid,
+                rect: {
+                  x: rect.left,
+                  y: rect.top,
+                  width: rect.width,
+                  height: rect.height,
+                },
+              },
+            },
+            event.origin || "*"
+          );
         }
       }
     } catch (e) {
