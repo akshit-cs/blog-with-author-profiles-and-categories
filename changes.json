@@ -1,0 +1,537 @@
+{
+  "description": "Create blog page with hero, blog posts list, author profiles, and categories",
+  "operation": "add",
+  "parentUid": "page_root_1",
+  "index": 0,
+  "node": {
+    "uid": "blog-page-content",
+    "type": "box",
+    "props": {
+      "children": { "type": "slot", "slot": "blog-page-content-slot" }
+    },
+    "slots": {
+      "blog-page-content-slot": [
+        {
+          "uid": "hero-section",
+          "type": "section",
+          "props": {
+            "children": { "type": "slot", "slot": "hero-slot" }
+          },
+          "slots": {
+            "hero-slot": [
+              {
+                "uid": "hero-box",
+                "type": "box",
+                "props": {
+                  "children": { "type": "slot", "slot": "hero-box-slot" }
+                },
+                "slots": {
+                  "hero-box-slot": [
+                    {
+                      "uid": "hero-heading",
+                      "type": "header",
+                      "props": {
+                        "text": {
+                          "type": "string",
+                          "staticString": "Welcome to Our Blog"
+                        },
+                        "Tag": {
+                          "type": "choice",
+                          "staticString": "h1"
+                        }
+                      },
+                      "slots": {},
+                      "styles": {
+                        "default": {
+                          "classes": [],
+                          "responsiveStyles": {
+                            "default": {
+                              "fontSize": "3rem",
+                              "fontWeight": "700",
+                              "textAlign": "center"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "uid": "hero-subtitle",
+                      "type": "text",
+                      "props": {
+                        "text": {
+                          "type": "string",
+                          "staticString": "Insights, stories, and updates from our authors"
+                        }
+                      },
+                      "slots": {},
+                      "styles": {
+                        "default": {
+                          "classes": [],
+                          "responsiveStyles": {
+                            "default": {
+                              "fontSize": "1.5rem",
+                              "color": "#666666",
+                              "textAlign": "center"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "styles": {
+                  "default": {
+                    "classes": [],
+                    "responsiveStyles": {
+                      "default": {
+                        "maxWidth": "800px",
+                        "marginLeft": "auto",
+                        "marginRight": "auto",
+                        "paddingTop": "64px",
+                        "paddingBottom": "64px"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "styles": {}
+        },
+        {
+          "uid": "blog-posts-section",
+          "type": "section",
+          "props": {
+            "children": { "type": "slot", "slot": "blog-posts-slot" }
+          },
+          "slots": {
+            "blog-posts-slot": [
+              {
+                "uid": "blog-posts-box",
+                "type": "box",
+                "props": {
+                  "children": { "type": "slot", "slot": "posts-box-slot" }
+                },
+                "slots": {
+                  "posts-box-slot": [
+                    {
+                      "uid": "posts-hstack",
+                      "type": "hstack",
+                      "props": {
+                        "count": { "type": "number", "staticString": 3 },
+                        "children": { "type": "slot", "slot": "posts-hstack-slot" }
+                      },
+                      "slots": {
+                        "posts-hstack-slot": [
+                          {
+                            "uid": "posts-repeater",
+                            "type": "repeater",
+                            "props": {
+                              "items": {
+                                "type": "array",
+                                "staticString": [],
+                                "binding": {
+                                  "type": "template",
+                                  "value": {
+                                    "path": { "blog_posts": {} }
+                                  }
+                                }
+                              },
+                              "children": { "type": "slot", "slot": "repeater-slot" }
+                            },
+                            "slots": {
+                              "repeater-slot": [
+                                {
+                                  "uid": "post-card",
+                                  "type": "box",
+                                  "props": {
+                                    "children": { "type": "slot", "slot": "post-card-slot" }
+                                  },
+                                  "slots": {
+                                    "post-card-slot": [
+                                      {
+                                        "uid": "post-image",
+                                        "type": "image",
+                                        "props": {
+                                          "src": {
+                                            "type": "imageurl",
+                                            "staticString": "",
+                                            "binding": {
+                                              "type": "repeater",
+                                              "value": {
+                                                "repeaterUID": "posts-repeater",
+                                                "path": { "featured_image.url": {} }
+                                              }
+                                            }
+                                          },
+                                          "alt": {
+                                            "type": "string",
+                                            "staticString": "",
+                                            "binding": {
+                                              "type": "repeater",
+                                              "value": {
+                                                "repeaterUID": "posts-repeater",
+                                                "path": { "title": {} }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "slots": {},
+                                        "styles": {
+                                          "default": {
+                                            "classes": [],
+                                            "responsiveStyles": {
+                                              "default": {
+                                                "width": "100%",
+                                                "borderRadius": "8px"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "uid": "post-title",
+                                        "type": "header",
+                                        "props": {
+                                          "text": {
+                                            "type": "string",
+                                            "staticString": "Post Title",
+                                            "binding": {
+                                              "type": "repeater",
+                                              "value": {
+                                                "repeaterUID": "posts-repeater",
+                                                "path": { "title": {} }
+                                              }
+                                            }
+                                          },
+                                          "Tag": { "type": "choice", "staticString": "h3" }
+                                        },
+                                        "slots": {},
+                                        "styles": {}
+                                      },
+                                      {
+                                        "uid": "post-excerpt",
+                                        "type": "text",
+                                        "props": {
+                                          "text": {
+                                            "type": "string",
+                                            "staticString": "Excerpt...",
+                                            "binding": {
+                                              "type": "repeater",
+                                              "value": {
+                                                "repeaterUID": "posts-repeater",
+                                                "path": { "excerpt": {} }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "slots": {},
+                                        "styles": {}
+                                      }
+                                    ]
+                                  },
+                                  "styles": {}
+                                }
+                              ]
+                            },
+                            "styles": {}
+                          }
+                        ]
+                      },
+                      "styles": {
+                        "default": {
+                          "classes": [],
+                          "responsiveStyles": {
+                            "default": {
+                              "display": "flex",
+                              "flexDirection": "row",
+                              "gap": "24px"
+                            },
+                            "mobile": {
+                              "flexDirection": "column"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "styles": {
+                  "default": {
+                    "classes": [],
+                    "responsiveStyles": {
+                      "default": {
+                        "maxWidth": "1200px",
+                        "marginLeft": "auto",
+                        "marginRight": "auto",
+                        "paddingLeft": "24px",
+                        "paddingRight": "24px"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "styles": {}
+        },
+        {
+          "uid": "authors-section",
+          "type": "section",
+          "props": { "children": { "type": "slot", "slot": "authors-slot" } },
+          "slots": {
+            "authors-slot": [
+              {
+                "uid": "authors-box",
+                "type": "box",
+                "props": { "children": { "type": "slot", "slot": "authors-box-slot" } },
+                "slots": {
+                  "authors-box-slot": [
+                    {
+                      "uid": "authors-header",
+                      "type": "header",
+                      "props": {
+                        "text": { "type": "string", "staticString": "Meet Our Authors" },
+                        "Tag": { "type": "choice", "staticString": "h2" }
+                      },
+                      "slots": {},
+                      "styles": {
+                        "default": {
+                          "classes": [],
+                          "responsiveStyles": {
+                            "default": {
+                              "textAlign": "center",
+                              "marginBottom": "24px"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "uid": "authors-repeater",
+                      "type": "repeater",
+                      "props": {
+                        "items": {
+                          "type": "array",
+                          "staticString": [],
+                          "binding": {
+                            "type": "template",
+                            "value": {
+                              "path": { "authors": {} }
+                            }
+                          }
+                        },
+                        "children": { "type": "slot", "slot": "authors-repeater-slot" }
+                      },
+                      "slots": {
+                        "authors-repeater-slot": [
+                          {
+                            "uid": "author-card",
+                            "type": "box",
+                            "props": {
+                              "children": { "type": "slot", "slot": "author-card-slot" }
+                            },
+                            "slots": {
+                              "author-card-slot": [
+                                {
+                                  "uid": "author-image",
+                                  "type": "image",
+                                  "props": {
+                                    "src": {
+                                      "type": "imageurl",
+                                      "staticString": "",
+                                      "binding": {
+                                        "type": "repeater",
+                                        "value": {
+                                          "repeaterUID": "authors-repeater",
+                                          "path": { "profile_image.url": {} }
+                                        }
+                                      }
+                                    },
+                                    "alt": {
+                                      "type": "string",
+                                      "staticString": "",
+                                      "binding": {
+                                        "type": "repeater",
+                                        "value": {
+                                          "repeaterUID": "authors-repeater",
+                                          "path": { "name": {} }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "slots": {},
+                                  "styles": {
+                                    "default": {
+                                      "classes": [],
+                                      "responsiveStyles": {
+                                        "default": {
+                                          "width": "100%",
+                                          "borderRadius": "50%"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "uid": "author-name",
+                                  "type": "header",
+                                  "props": {
+                                    "text": {
+                                      "type": "string",
+                                      "staticString": "Author Name",
+                                      "binding": {
+                                        "type": "repeater",
+                                        "value": {
+                                          "repeaterUID": "authors-repeater",
+                                          "path": { "name": {} }
+                                        }
+                                      }
+                                    },
+                                    "Tag": { "type": "choice", "staticString": "h3" }
+                                  },
+                                  "slots": {},
+                                  "styles": { "default": { "classes": [], "responsiveStyles": { "default": { "textAlign": "center" } } } }
+                                },
+                                {
+                                  "uid": "author-bio",
+                                  "type": "text",
+                                  "props": {
+                                    "text": {
+                                      "type": "string",
+                                      "staticString": "Bio goes here.",
+                                      "binding": {
+                                        "type": "repeater",
+                                        "value": {
+                                          "repeaterUID": "authors-repeater",
+                                          "path": { "bio": {} }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "slots": {},
+                                  "styles": {
+                                    "default": {
+                                      "classes": [],
+                                      "responsiveStyles": {
+                                        "default": {
+                                          "textAlign": "center"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "styles": {
+                              "default": {
+                                "classes": [],
+                                "responsiveStyles": {
+                                  "default": {
+                                    "border": "1px solid #ddd",
+                                    "borderRadius": "8px",
+                                    "padding": "16px"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "styles": {
+                        "default": {
+                          "classes": [],
+                          "responsiveStyles": {
+                            "default": {
+                              "display": "grid",
+                              "gridTemplateColumns": "repeat(auto-fit, minmax(200px, 1fr))",
+                              "gap": "24px"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "styles": {}
+              }
+            ]
+          },
+          "styles": {}
+        },
+        {
+          "uid": "categories-section",
+          "type": "section",
+          "props": {
+            "children": { "type": "slot", "slot": "categories-slot" }
+          },
+          "slots": {
+            "categories-slot": [
+              {
+                "uid": "categories-box",
+                "type": "box",
+                "props": {
+                  "children": { "type": "slot", "slot": "categories-box-slot" }
+                },
+                "slots": {
+                  "categories-box-slot": [
+                    {
+                      "uid": "categories-header",
+                      "type": "header",
+                      "props": {
+                        "text": {
+                          "type": "string",
+                          "staticString": "Categories"
+                        },
+                        "Tag": {
+                          "type": "choice",
+                          "staticString": "h2"
+                        }
+                      },
+                      "slots": {},
+                      "styles": {
+                        "default": {
+                          "classes": [],
+                          "responsiveStyles": {
+                            "default": {
+                              "textAlign": "center",
+                              "marginBottom": "24px"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "uid": "categories-list",
+                      "type": "text",
+                      "props": {
+                        "text": {
+                          "type": "string",
+                          "staticString": "Category1, Category2, Category3"
+                        }
+                      },
+                      "slots": {},
+                      "styles": {
+                        "default": {
+                          "classes": [],
+                          "responsiveStyles": {
+                            "default": {
+                              "textAlign": "center"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "styles": {}
+              }
+            ]
+          },
+          "styles": {}
+        }
+      ]
+    },
+    "styles": {}
+  }
+}

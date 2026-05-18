@@ -1,0 +1,11 @@
+{
+  "uid": "page_root_1",
+  "type": "page",
+  "props": {
+    "children": { "type": "slot", "slot": "page_children_slot" }
+  },
+  "slots": {
+    "page_children_slot": []
+  },
+  "styles": {}
+}
